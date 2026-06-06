@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}PGDAS-D - Contabil +Cont PRO{% endblock %}
+{% block header_title %}Extrator PGDAS-D{% endblock %}
+{% block header_desc %}Auditoria de Receitas e Débitos do Simples Nacional.{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+
+    <!-- Upload Section -->
+    <div class="glass-card rounded-2xl p-8 shadow-sm">
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Importar Arquivos</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Selecione ou arraste os relatórios PDF do PGDAS-D. O
+            sistema processará em lote.</p>
+
+        <div id="drop-zone"
+            class="relative group cursor-pointer border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-12 text-center bg-gray-50/50 dark:bg-gray-800/50 hover:bg-brand-50 hover:border-brand-500 dark:hover:bg-brand-900/10 dark:hover:border-brand-500 transition-all duration-300">
+            <input type="file" id="file-input" multiple accept=".pdf"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+
+            <div class="space-y-4 relative z-0">
+                <div
+                    class="w-20 h-20 mx-auto bg-white dark:bg-gray-700 rounded-full flex items-center justify-center shadow-md group-hover:scale-110 group-hover:shadow-brand-500/20 transition-all duration-300">
+                    <i class="fa-solid fa-cloud-arrow-up text-brand-500 text-3xl"></i>
+                </div>
+                <div>
+                    <p class="text-lg font-semibold text-gray-900 dark:text-white">Arraste os PDFs aqui</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">ou clique para procurar no seu computador
+                    </p>
+                </div>
+            </div>
+
+            <!-- Loading Overlay -->
+            <div id="status-container"
+                class="absolute inset-0 bg-white/90 dark:bg-gray-900/90 rounded-xl hidden flex-col items-center justify-center backdrop-blur-sm z-20">
+                <i class="fa-solid fa-circle-notch fa-spin text-brand-500 text-4xl mb-4"></i>
+                <p class="text-brand-600 dark:text-brand-400 font-semibold animate-pulse">Processando Documentos...</p>
+                <p class="text-xs text-brand-500/70 mt-2">Extraindo e cruzando dados em alta velocidade</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resultados Section -->
+    <div class="glass-card rounded-2xl p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+            <div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Planilhas Geradas</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Arquivos Excel contendo o resultado da extração.</p>
+            </div>
+            <button onclick="loadFiles()"
+                class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-lg transition-colors">
+                <i class="fa-solid fa-rotate-right mr-2"></i> Atualizar
+            </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
+                        <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Documento</th>
+                        <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Criado em</th>
+                        <th class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Ações
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="file-list-body"
+                    class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-transparent">
+                    <!-- Javascript populates this -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const statusContainer = document.getElementById('status-container');
+    const fileListBody = document.getElementById('file-list-body');
+
+    // Drag and drop UI events
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+        dropZone.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+        dropZone.addEventListener(eventName, unhighlight, false);
+    });
+
+    function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
+    function highlight(e) { dropZone.classList.add('border-brand-500', 'bg-brand-50', 'dark:bg-brand-900/20'); }
+    function unhighlight(e) { dropZone.classList.remove('border-brand-500', 'bg-brand-50', 'dark:bg-brand-900/20'); }
+
+    dropZone.addEventListener('drop', handleDrop, false);
+    fileInput.addEventListener('change', (e) => uploadFiles(e.target.files));
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        uploadFiles(files);
+    }
+
+    async function uploadFiles(files) {
+        if (files.length === 0) return;
+
+        const formData = new FormData();
+        Array.from(files).forEach(file => {
+            formData.append('files', file);
+        });
+
+        statusContainer.classList.remove('hidden');
+        statusContainer.classList.add('flex');
+
+        try {
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                showToast('Upload processado com sucesso!', 'success');
+                loadFiles();
+            } else {
+                showToast('Falha na Extração: ' + result.error, 'error');
+            }
+        } catch (error) {
+            showToast('Erro Crítico: Não foi possível conectar ao servidor de processamento.', 'error');
+            console.error(error);
+        } finally {
+            statusContainer.classList.add('hidden');
+            statusContainer.classList.remove('flex');
+            fileInput.value = ''; // Reset input
+        }
+    }
+
+    async function loadFiles() {
+        try {
+            fileListBody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-gray-500"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Buscando relatórios...</td></tr>`;
+            const response = await fetch('/list-files');
+            const files = await response.json();
+            fileListBody.innerHTML = '';
+
+            const targetFiles = files.filter(f => f.name.includes('PGDAS'));
+
+            if (targetFiles.length === 0) {
+                fileListBody.innerHTML = `
+                <tr>
+                    <td colspan="3" class="p-8 text-center text-gray-500 dark:text-gray-400">
+                        <div class="flex flex-col items-center justify-center">
+                            <i class="fa-solid fa-folder-open text-3xl mb-3 text-gray-300 dark:text-gray-600"></i>
+                            <p>Nenhum relatório processado recentemente.</p>
+                        </div>
+                    </td>
+                </tr>`;
+                return;
+            }
+
+            targetFiles.forEach(file => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group';
+                tr.innerHTML = `
+                    <td class="p-4">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-lg bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-500">
+                                <i class="fa-solid fa-file-excel text-lg"></i>
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900 dark:text-white">${file.name}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4 text-sm text-gray-500 dark:text-gray-400">${file.date}</td>
+                    <td class="p-4 text-right">
+                        <a href="/download/${file.name}" class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 dark:focus:ring-offset-gray-900 opacity-90 hover:opacity-100">
+                            Download <i class="fa-solid fa-download ml-2"></i>
+                        </a>
+                    </td>
+                `;
+                fileListBody.appendChild(tr);
+            });
+        } catch (error) {
+            console.error("Failed to load files", error);
+        }
+    }
+
+    // Inicializa a lista
+    loadFiles();
+</script>
+{% endblock %}
