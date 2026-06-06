@@ -15,7 +15,7 @@ load_dotenv() # Carrega as variáveis de ambiente do `.env`
 
 app = Flask(__name__)
 
-# --- CONFIGURAÇÕES --
+# --- CONFIGURAÇÕES ---
 import time
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
