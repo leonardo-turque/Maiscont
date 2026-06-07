@@ -36,6 +36,14 @@ docker compose up -d --build
 
 A aplicação fica publicada por padrão em `127.0.0.1:8088`. O PostgreSQL não é publicado no host.
 
+Se o Docker retornar `Cannot connect to the Docker daemon`, rode:
+
+```bash
+sh scripts/local-doctor.sh
+```
+
+Veja também `docs/RODAR_LOCAL.md`.
+
 ## Podman
 
 ```bash
@@ -55,6 +63,7 @@ make podman-up
 make podman-down
 make check-ports
 make check-vps
+make local-doctor
 make health
 ```
 
@@ -101,6 +110,7 @@ Consulte:
 - `docs/CLOUDFLARE.md`
 - `docs/CONFIGURAR_DEPLOY_GITHUB_VPS.md`
 - `docs/MANUTENCAO.md`
+- `docs/RODAR_LOCAL.md`
 
 Em produção, publique a aplicação apenas em `127.0.0.1:8088` e exponha o domínio via proxy reverso com HTTPS.
 

@@ -1,7 +1,7 @@
 APP_BIN ?= bin/maiscont
 COMPOSE_ENGINE ?= docker
 
-.PHONY: dev build run test lint docker-up docker-down podman-up podman-down migrate-up migrate-down check-ports check-vps setup-vps deploy logs health build-frontend reset-db-danger
+.PHONY: dev build run test lint docker-up docker-down podman-up podman-down migrate-up migrate-down check-ports check-vps local-doctor setup-vps deploy logs health build-frontend reset-db-danger
 
 dev:
 	go run ./cmd/server
@@ -45,6 +45,9 @@ check-ports:
 
 check-vps:
 	sh scripts/check-vps.sh
+
+local-doctor:
+	sh scripts/local-doctor.sh
 
 setup-vps:
 	sh scripts/setup-vps.sh
