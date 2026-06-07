@@ -1,0 +1,53 @@
+name: Deploy VPS
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+concurrency:
+  group: maiscont-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: true
+
+      - name: Test backend
+        run: |
+          go mod tidy
+          go test ./...
+          go build -trimpath -o /tmp/maiscont ./cmd/server
+
+      - name: Validate frontend files
+        run: test -f web/frontend/index.html && test -f web/frontend/assets/app.js && test -f web/frontend/assets/styles.css
+
+      - name: Install SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/vps_key
+          chmod 600 ~/.ssh/vps_key
+          ssh-keyscan -p "${{ secrets.VPS_PORT || '22' }}" "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy on VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_PROJECT_PATH: ${{ secrets.VPS_PROJECT_PATH }}
+          DEPLOY_DOMAIN: ${{ secrets.DEPLOY_DOMAIN }}
+          DEPLOY_HEALTH_URL: ${{ secrets.DEPLOY_HEALTH_URL }}
+          COMPOSE_ENGINE: ${{ secrets.COMPOSE_ENGINE || 'docker' }}
+        run: |
+          ssh -i ~/.ssh/vps_key -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+            "cd '$VPS_PROJECT_PATH' && COMPOSE_ENGINE='$COMPOSE_ENGINE' DEPLOY_DOMAIN='$DEPLOY_DOMAIN' DEPLOY_HEALTH_URL='$DEPLOY_HEALTH_URL' VPS_PROJECT_PATH='$VPS_PROJECT_PATH' sh scripts/deploy.sh"

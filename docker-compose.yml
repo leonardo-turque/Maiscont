@@ -1,0 +1,52 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8080
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      STORAGE_DIR: /app/data/outputs
+      UPLOAD_DIR: /app/data/uploads
+      FRONTEND_DIR: /app/web/frontend
+    ports:
+      - "${FRONTEND_BIND_HOST:-127.0.0.1}:${FRONTEND_PORT:-8088}:8080"
+    volumes:
+      - app_outputs:/app/data/outputs
+      - app_uploads:/app/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - maiscont_private
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-maiscont}
+      POSTGRES_USER: ${POSTGRES_USER:-maiscont}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-maiscont} -d ${POSTGRES_DB:-maiscont}"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    networks:
+      - maiscont_private
+
+networks:
+  maiscont_private:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  app_outputs:
+  app_uploads:

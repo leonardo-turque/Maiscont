@@ -1,7 +1,0 @@
-flask
-pandas
-pdfplumber
-xlsxwriter
-openpyxl
-fpdf
-waitress

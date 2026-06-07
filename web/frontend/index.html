@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MaisCont PRO</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Navegação principal">
+        <a class="brand" href="/">
+          <span class="brand-mark">MC</span>
+          <span>
+            <strong>MaisCont</strong>
+            <small>PRO</small>
+          </span>
+        </a>
+        <nav id="nav" class="nav"></nav>
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <span>Ambiente operacional</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button id="menuButton" class="icon-button mobile-only" type="button" aria-label="Abrir menu">☰</button>
+          <div>
+            <p class="eyebrow">Ferramentas contábeis</p>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
+          <div id="apiStatus" class="api-status">Verificando</div>
+        </header>
+
+        <section id="app" class="content"></section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>
