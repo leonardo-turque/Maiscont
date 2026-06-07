@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+data/uploads/*
+data/outputs/*
+uploads
+outputs
+*.dump
+*.backup
+*.pem
+*.key
+id_rsa
+id_ed25519
+tmp

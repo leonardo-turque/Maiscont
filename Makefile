@@ -1,7 +1,7 @@
 APP_BIN ?= bin/maiscont
 COMPOSE_ENGINE ?= docker
 
-.PHONY: dev build run test lint docker-up docker-down podman-up podman-down migrate-up migrate-down check-ports check-vps local-doctor setup-vps deploy logs health build-frontend reset-db-danger
+.PHONY: dev build run test lint docker-up docker-down podman-up podman-down migrate-up migrate-down check-ports check-vps local-doctor setup-vps deploy logs health backup-db restore-db build-frontend reset-db-danger
 
 dev:
 	go run ./cmd/server
@@ -60,6 +60,12 @@ logs:
 
 health:
 	curl -fsS "$${DEPLOY_HEALTH_URL:-http://127.0.0.1:8088/health}"
+
+backup-db:
+	sh scripts/backup-db.sh
+
+restore-db:
+	sh scripts/restore-db.sh
 
 reset-db-danger:
 	@echo "Este alvo é intencionalmente destrutivo e não roda sem confirmação manual."

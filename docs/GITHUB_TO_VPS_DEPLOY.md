@@ -24,9 +24,10 @@ Use `COMPOSE_ENGINE=podman` se o VPS usar Podman.
 1. Push na branch principal.
 2. GitHub instala Go, roda `go test ./...` e build.
 3. GitHub conecta por SSH.
-4. O VPS executa `scripts/deploy.sh`.
-5. O script verifica ambiente e portas.
-6. O compose sobe com `up -d --build`.
-7. O health check final precisa responder.
+4. O GitHub empacota o código e envia para o VPS por SSH.
+5. O VPS executa `scripts/deploy.sh`.
+6. O script verifica ambiente e portas.
+7. O compose sobe com `up -d --build`.
+8. O health check final precisa responder.
 
 O deploy não sobrescreve `.env` e não remove volumes.

@@ -17,8 +17,7 @@ if [ -d .git ]; then
   git fetch --all --prune
   git pull --ff-only
 else
-  echo "ERRO: pasta não é um repositório Git. Clone o projeto antes ou configure VPS_PROJECT_PATH corretamente."
-  exit 1
+  echo "Sem .git em $PROJECT_PATH; usando código já enviado pelo workflow/operador."
 fi
 
 echo "== Subindo serviços sem remover volumes =="

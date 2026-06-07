@@ -65,6 +65,7 @@ make check-ports
 make check-vps
 make local-doctor
 make health
+make backup-db
 ```
 
 Os comandos `docker-down` e `podman-down` não removem volumes. Não use `down -v` sem backup.
@@ -111,6 +112,12 @@ Consulte:
 - `docs/CONFIGURAR_DEPLOY_GITHUB_VPS.md`
 - `docs/MANUTENCAO.md`
 - `docs/RODAR_LOCAL.md`
+- `docs/INSPECAO_PROJETO_ATUAL.md`
+- `docs/MATRIZ_PARIDADE_FUNCIONAL.md`
+- `docs/CHECKLIST_PARIDADE.md`
+- `docs/TESTES_REGRESSAO.md`
+- `docs/PERFORMANCE.md`
+- `docs/BANCO_DE_DADOS.md`
 
 Em produção, publique a aplicação apenas em `127.0.0.1:8088` e exponha o domínio via proxy reverso com HTTPS.
 

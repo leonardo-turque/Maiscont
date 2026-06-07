@@ -15,6 +15,7 @@ coverage
 !migrations/*.sql
 *.dump
 *.backup
+backups/
 data/uploads/*
 data/outputs/*
 !data/uploads/.gitkeep

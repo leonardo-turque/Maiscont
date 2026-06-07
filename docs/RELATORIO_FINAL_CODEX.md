@@ -4,6 +4,15 @@
 
 O projeto original era um app Flask concentrado em `main.py`, com templates Jinja em `templates/` e dependências em `requirements.txt`.
 
+Documentos complementares criados:
+
+- `docs/INSPECAO_PROJETO_ATUAL.md`
+- `docs/MATRIZ_PARIDADE_FUNCIONAL.md`
+- `docs/CHECKLIST_PARIDADE.md`
+- `docs/TESTES_REGRESSAO.md`
+- `docs/PERFORMANCE.md`
+- `docs/BANCO_DE_DADOS.md`
+
 Linguagens e stack anteriores:
 
 - Python
@@ -86,6 +95,61 @@ Use `scripts/check-ports.sh` antes de subir em VPS.
 - Workflow único `.github/workflows/deploy.yml` criado.
 - Documentação operacional criada.
 - Licença MIT adicionada.
+- Matriz de paridade funcional criada.
+- Checklist de paridade criado.
+- Roteiro de regressão criado.
+- Documentação de banco criada.
+- Scripts de backup/restore criados.
+- Documentação de performance criada.
+
+## Funcionalidades antigas preservadas
+
+- Dashboard central.
+- PGDAS-D: upload múltiplo de PDFs e geração de XLSX.
+- Balancete: upload múltiplo de PDFs e geração de XLSX consolidado.
+- Plano de Contas: upload múltiplo de PDFs e geração de XLSX.
+- Relatório Plano: upload CSV/XLSX e geração de PDF.
+- Exportador TXT: upload CSV/XLSX e geração de TXT posicional.
+- Folha & RH: upload PDF/CSV/XLSX e geração de XLSX.
+- Listagem de arquivos gerados.
+- Download dos arquivos gerados.
+
+## Como a paridade foi preservada
+
+- As rotas de página antigas continuam ativas.
+- Os endpoints antigos continuam disponíveis como compatibilidade.
+- Os novos endpoints versionados foram adicionados sem remover os antigos.
+- Os prefixos dos nomes de arquivos gerados foram mantidos.
+- Os fluxos de upload, loading, sucesso, erro, vazio, listagem e download foram mantidos.
+- Supabase foi removido conforme requisito e substituído por volume local persistente.
+- Autenticação, cadastro e permissões não foram implementados porque não existiam como funcionalidade real no legado.
+
+## Melhorias visuais
+
+- Sidebar e topbar refeitas.
+- Tabelas e cards padronizados.
+- Estados de vazio, loading, erro e sucesso mais consistentes.
+- Interface responsiva sem dependências de CDN.
+- Paleta sóbria e layout mais profissional.
+
+## Melhorias de performance
+
+- Backend Go compilado.
+- Frontend estático.
+- Remoção de chamadas externas para Supabase.
+- Índice em `processed_files(created_at desc)`.
+- Timeouts HTTP configurados.
+- Build Docker multi-stage.
+
+## Melhorias de estabilidade
+
+- Health/readiness.
+- Logs estruturados.
+- Graceful shutdown.
+- Limite de upload configurável.
+- Tratamento de erro JSON padronizado.
+- Deploy com health check final.
+- Scripts não removem volumes.
 
 ## Removido
 
@@ -174,12 +238,12 @@ Use `docs/REVERSE_PROXY.md`. Aponte domínio para `127.0.0.1:8088` no proxy loca
 - PDF agora depende de `pdftotext`/Poppler. A imagem de container já instala `poppler-utils`; execução local direta também precisa desse pacote.
 - Arquivos `.xls` antigos não são suportados diretamente; salve como `.xlsx` ou `.csv`.
 - A lógica de extração foi portada por heurísticas equivalentes, mas deve ser validada com PDFs reais de cada cliente/modelo.
-- O ambiente local desta execução não tinha `go`, `docker` ou `podman`, então build/test/container não puderam ser executados aqui.
+- O app foi validado na VPS com Docker, health, readiness, Nginx e `go test ./...`.
+- Podman está preparado por arquivo, mas não foi validado na VPS porque Podman não está instalado lá.
 
 ## Próximos passos recomendados
 
-- Rodar `go mod tidy`, `go test ./...` e `go build ./cmd/server` em ambiente com Go.
 - Testar uploads com amostras reais de PGDAS, balancete, plano, folha e exportador.
-- Testar `docker compose up -d --build` no VPS.
-- Configurar domínio/proxy e validar `https://seudominio.com/health`.
+- Apontar DNS `maiscont.zennitex.com.br` para `144.91.116.147`.
+- Emitir certificado HTTPS após o DNS resolver.
 - Fazer backup inicial após o primeiro deploy funcional.
