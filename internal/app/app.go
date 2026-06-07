@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"maiscont/internal/config"
+	"maiscont/internal/conversion"
 	"maiscont/internal/database"
 	httpdelivery "maiscont/internal/delivery/http"
 	"maiscont/internal/repository"
@@ -44,6 +45,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 		DB:        pool,
 		Storage:   storage,
 		Processor: service.NewProcessor(cfg.StorageDir),
+		Converter: conversion.NewManager(cfg.StorageDir),
 		Files:     repository.NewFileRepository(pool),
 	})
 

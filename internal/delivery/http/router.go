@@ -32,6 +32,10 @@ func (h *Handler) Routes() http.Handler {
 		api.Post("/balancete/upload", h.uploadBalancete)
 		api.Post("/layout-contas/upload", h.uploadLayoutContas)
 		api.Post("/folha/upload", h.uploadFolha)
+		api.Post("/conversions/spreadsheet-to-pdf", h.conversionSpreadsheetToPDF)
+		api.Post("/conversions/pdf-to-spreadsheet", h.conversionPDFToSpreadsheet)
+		api.Get("/conversions/{id}/status", h.conversionStatus)
+		api.Get("/conversions/{id}/download", h.conversionDownload)
 	})
 
 	// Compatibility routes preserved from the Flask app.
@@ -45,6 +49,7 @@ func (h *Handler) Routes() http.Handler {
 	r.Post("/upload-folha", h.uploadFolha)
 
 	r.Handle("/assets/*", http.StripPrefix("/assets/", http.FileServer(http.Dir(filepath.Join(h.cfg.FrontendDir, "assets")))))
+	r.Handle("/src/*", http.StripPrefix("/src/", http.FileServer(http.Dir(filepath.Join(h.cfg.FrontendDir, "src")))))
 	r.NotFound(h.frontend)
 	r.Get("/", h.frontend)
 	r.Get("/pgdas", h.frontend)
@@ -53,6 +58,8 @@ func (h *Handler) Routes() http.Handler {
 	r.Get("/layout-contas", h.frontend)
 	r.Get("/folha", h.frontend)
 	r.Get("/exportador", h.frontend)
+	r.Get("/conversoes", h.frontend)
+	r.Get("/conversions", h.frontend)
 	return r
 }
 

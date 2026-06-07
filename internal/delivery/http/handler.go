@@ -4,6 +4,7 @@ import (
 	"log/slog"
 
 	"maiscont/internal/config"
+	"maiscont/internal/conversion"
 	"maiscont/internal/repository"
 	"maiscont/internal/service"
 
@@ -16,6 +17,7 @@ type Dependencies struct {
 	DB        *pgxpool.Pool
 	Storage   *service.LocalStorage
 	Processor *service.Processor
+	Converter *conversion.Manager
 	Files     *repository.FileRepository
 }
 
@@ -25,6 +27,7 @@ type Handler struct {
 	db        *pgxpool.Pool
 	storage   *service.LocalStorage
 	processor *service.Processor
+	converter *conversion.Manager
 	files     *repository.FileRepository
 }
 
@@ -35,6 +38,7 @@ func NewHandler(deps Dependencies) *Handler {
 		db:        deps.DB,
 		storage:   deps.Storage,
 		processor: deps.Processor,
+		converter: deps.Converter,
 		files:     deps.Files,
 	}
 }

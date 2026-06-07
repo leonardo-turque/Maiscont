@@ -192,6 +192,8 @@ func contentTypeByExtension(name string) string {
 		return "application/pdf"
 	case ".txt":
 		return "text/plain; charset=windows-1252"
+	case ".csv":
+		return "text/csv; charset=utf-8"
 	default:
 		return "application/octet-stream"
 	}

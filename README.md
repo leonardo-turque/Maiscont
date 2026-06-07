@@ -82,8 +82,21 @@ Os comandos `docker-down` e `podman-down` não removem volumes. Não use `down -
 - `POST /api/v1/balancete/upload`
 - `POST /api/v1/layout-contas/upload`
 - `POST /api/v1/folha/upload`
+- `POST /api/v1/conversions/spreadsheet-to-pdf`
+- `POST /api/v1/conversions/pdf-to-spreadsheet`
+- `GET /api/v1/conversions/{id}/status`
+- `GET /api/v1/conversions/{id}/download`
 
 As rotas antigas do Flask foram mantidas para compatibilidade: `/upload`, `/upload-plano`, `/upload-balancete`, `/upload-layout-contas`, `/upload-folha`, `/upload-exportador`, `/list-files` e `/download/{filename}`.
+
+## Conversoes
+
+A tela `/conversoes` permite:
+
+- Planilha para PDF: `.xlsx`, `.xls`, `.csv`, `.ods`.
+- PDF para planilha: `.pdf` com texto extraivel para `.xlsx` ou `.csv`.
+
+PDF escaneado/imagem retorna erro claro sobre necessidade de OCR; o sistema nao gera planilha inutil sem avisar.
 
 ## Deploy
 
@@ -110,6 +123,9 @@ Consulte:
 - `docs/FIREWALL_E_SEGURANCA.md`
 - `docs/CLOUDFLARE.md`
 - `docs/CONFIGURAR_DEPLOY_GITHUB_VPS.md`
+- `docs/AUDITORIA_ENTREGA_REPROVADA.md`
+- `docs/RELATORIO_VISUAL.md`
+- `docs/RELATORIO_CONVERSOES.md`
 - `docs/MANUTENCAO.md`
 - `docs/RODAR_LOCAL.md`
 - `docs/INSPECAO_PROJETO_ATUAL.md`

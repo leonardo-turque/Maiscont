@@ -1,193 +1,116 @@
-# Relatório Final Codex
+# Relatorio Final Codex
 
-## Inspeção encontrada
+## Problemas encontrados
 
-O projeto original era um app Flask concentrado em `main.py`, com templates Jinja em `templates/` e dependências em `requirements.txt`.
+- A entrega anterior tinha backend Go e deploy, mas o frontend ainda parecia simples demais.
+- O layout antigo foi pouco alterado e nao havia design system real em `web/frontend/src`.
+- Conversao de arquivos nao tinha tela dedicada com preview, progresso, historico e avisos.
+- PDF escaneado precisava falhar com mensagem clara em vez de gerar planilha inutil.
+- O deploy por pacote precisava evitar `git pull` no VPS por padrao.
 
-Documentos complementares criados:
+## O que foi corrigido
 
-- `docs/INSPECAO_PROJETO_ATUAL.md`
-- `docs/MATRIZ_PARIDADE_FUNCIONAL.md`
-- `docs/CHECKLIST_PARIDADE.md`
-- `docs/TESTES_REGRESSAO.md`
-- `docs/PERFORMANCE.md`
-- `docs/BANCO_DE_DADOS.md`
+- Frontend antigo em `web/frontend/assets` removido.
+- SPA nova criada em:
+  - `web/frontend/src/components/ui`
+  - `web/frontend/src/layouts`
+  - `web/frontend/src/pages`
+  - `web/frontend/src/styles`
+- Dashboard, ferramentas antigas e tela `/conversoes` redesenhados.
+- Endpoints de conversao criados:
+  - `POST /api/v1/conversions/spreadsheet-to-pdf`
+  - `POST /api/v1/conversions/pdf-to-spreadsheet`
+  - `GET /api/v1/conversions/{id}/status`
+  - `GET /api/v1/conversions/{id}/download`
+- Conversoes implementadas em `internal/conversion`.
+- Fixtures adicionadas em `testdata/conversions`.
+- Testes adicionados para conversoes e limite de upload.
+- Dockerfile/Containerfile agora instalam LibreOffice e Poppler.
+- Workflow GitHub valida backend, build e frontend novo.
+- `scripts/deploy.sh` usa codigo enviado por pacote e so faz `git pull` se `DEPLOY_USE_GIT=1`.
 
-Linguagens e stack anteriores:
+## Telas redesenhadas
 
-- Python
-- Flask
-- Pandas
-- pdfplumber
-- xlsxwriter/openpyxl
-- FPDF
-- Waitress
-- Supabase Storage
+- `/`
+- `/pgdas`
+- `/balancete`
+- `/plano-contas`
+- `/layout-contas`
+- `/exportador`
+- `/folha`
+- `/conversoes`
 
-Rotas encontradas e preservadas por compatibilidade:
+## Funcoes preservadas
 
-- `GET /`
-- `GET /pgdas`
-- `GET /balancete`
-- `GET /plano-contas`
-- `GET /layout-contas`
-- `GET /folha`
-- `GET /exportador`
-- `POST /upload-exportador`
-- `POST /upload`
-- `POST /upload-plano`
-- `POST /upload-balancete`
-- `POST /upload-layout-contas`
-- `POST /upload-folha`
-- `GET /download/{filename}`
-- `GET /list-files`
+- PGDAS-D: upload multiplo PDF -> XLSX.
+- Balancete: upload multiplo PDF -> XLSX consolidado.
+- Plano de Contas: PDF -> XLSX.
+- Relatorio Plano: CSV/XLSX -> PDF.
+- Exportador TXT: CSV/XLSX -> TXT posicional.
+- Folha & RH: PDF/CSV/XLSX -> XLSX.
+- Listagem de arquivos.
+- Download de arquivos.
+- Rotas legadas do Flask mantidas por compatibilidade.
 
-Não havia autenticação real; havia apenas identificação visual de "Admin" no frontend antigo. Não foram encontrados fluxos de login, JWT ou permissões.
+## Conversores corrigidos
 
-Integrações externas encontradas:
+Planilha -> PDF:
 
-- Supabase Storage para upload, listagem e URL assinada de download.
-- CDNs externos no frontend antigo para Tailwind, Font Awesome e Google Fonts.
+- Usa LibreOffice headless no container para melhor preservacao de layout.
+- Possui fallback interno para XLSX/CSV.
+- Retorna status, download, preview basica, linhas, colunas e aviso tecnico.
 
-Banco anterior:
+PDF -> planilha:
 
-- Não havia banco relacional próprio.
-- Supabase era usado como bucket, não como camada de dados principal.
+- Usa Poppler `pdftotext -layout`.
+- Detecta blocos de tabela.
+- Gera XLSX com abas quando houver blocos separados.
+- Gera CSV quando solicitado.
+- Retorna preview dos dados extraidos.
+- PDF escaneado retorna HTTP 400 com mensagem sobre OCR.
 
-Variáveis anteriores:
+## Testes executados
 
-- `SUPABASE_URL`
-- `SUPABASE_KEY`
-- `SUPABASE_BUCKET`
-- `PORT`
-
-## Portas encontradas
-
-- Código antigo: `PORT` com fallback `8090`.
-- Novo compose: app no container `8080`, publicado por padrão em `127.0.0.1:8088`.
-- PostgreSQL: `5432` apenas na rede interna do compose.
-
-Riscos de conflito:
-
-- `8088` pode conflitar com outro app local/proxy.
-- `80` e `443` podem estar em uso por Nginx, Caddy, Apache, Traefik ou Nginx Proxy Manager.
-- `5432` não deve ser publicado publicamente.
-
-Use `scripts/check-ports.sh` antes de subir em VPS.
-
-## Alterações realizadas
-
-- Backend refeito em Go em `cmd/` e `internal/`.
-- Rotas versionadas adicionadas em `/api/v1`.
-- Rotas antigas mantidas para preservar o frontend/links existentes.
-- Health check em `/health`.
-- Readiness check em `/ready` com PostgreSQL.
-- Graceful shutdown configurado.
-- CORS configurável por `.env`.
-- Headers básicos de segurança adicionados.
-- Migrations SQL idempotentes em `migrations/`.
-- PostgreSQL próprio adicionado em Docker/Podman Compose.
-- Armazenamento de arquivos gerados em volume local persistente.
-- Metadados de arquivos processados em PostgreSQL.
-- Frontend refeito em `web/frontend`.
-- Dockerfile, Containerfile, Makefile e `.env.example` criados.
-- Scripts de VPS, portas, firewall, Cloudflare e deploy criados.
-- Workflow único `.github/workflows/deploy.yml` criado.
-- Documentação operacional criada.
-- Licença MIT adicionada.
-- Matriz de paridade funcional criada.
-- Checklist de paridade criado.
-- Roteiro de regressão criado.
-- Documentação de banco criada.
-- Scripts de backup/restore criados.
-- Documentação de performance criada.
-
-## Funcionalidades antigas preservadas
-
-- Dashboard central.
-- PGDAS-D: upload múltiplo de PDFs e geração de XLSX.
-- Balancete: upload múltiplo de PDFs e geração de XLSX consolidado.
-- Plano de Contas: upload múltiplo de PDFs e geração de XLSX.
-- Relatório Plano: upload CSV/XLSX e geração de PDF.
-- Exportador TXT: upload CSV/XLSX e geração de TXT posicional.
-- Folha & RH: upload PDF/CSV/XLSX e geração de XLSX.
-- Listagem de arquivos gerados.
-- Download dos arquivos gerados.
-
-## Como a paridade foi preservada
-
-- As rotas de página antigas continuam ativas.
-- Os endpoints antigos continuam disponíveis como compatibilidade.
-- Os novos endpoints versionados foram adicionados sem remover os antigos.
-- Os prefixos dos nomes de arquivos gerados foram mantidos.
-- Os fluxos de upload, loading, sucesso, erro, vazio, listagem e download foram mantidos.
-- Supabase foi removido conforme requisito e substituído por volume local persistente.
-- Autenticação, cadastro e permissões não foram implementados porque não existiam como funcionalidade real no legado.
-
-## Melhorias visuais
-
-- Sidebar e topbar refeitas.
-- Tabelas e cards padronizados.
-- Estados de vazio, loading, erro e sucesso mais consistentes.
-- Interface responsiva sem dependências de CDN.
-- Paleta sóbria e layout mais profissional.
-
-## Melhorias de performance
-
-- Backend Go compilado.
-- Frontend estático.
-- Remoção de chamadas externas para Supabase.
-- Índice em `processed_files(created_at desc)`.
-- Timeouts HTTP configurados.
-- Build Docker multi-stage.
-
-## Melhorias de estabilidade
-
-- Health/readiness.
-- Logs estruturados.
-- Graceful shutdown.
-- Limite de upload configurável.
-- Tratamento de erro JSON padronizado.
-- Deploy com health check final.
-- Scripts não removem volumes.
-
-## Removido
-
-- `main.py`
-- `requirements.txt`
-- Templates Jinja antigos
-- Dependência de Flask
-- Dependência de Supabase
-- Dependência de Python no fluxo principal
-
-## Arquivos criados
-
-- `go.mod`
-- `cmd/server/main.go`
-- `internal/...`
-- `web/frontend/...`
-- `migrations/001_processed_files.sql`
-- `Dockerfile`
-- `Containerfile`
-- `docker-compose.yml`
-- `podman-compose.yml`
-- `.github/workflows/deploy.yml`
-- `scripts/*.sh`
-- `docs/*.md`
-- `.env.example`
-- `.gitignore`
-- `LICENSE`
-- `Makefile`
-
-## Como rodar
-
-Local com Go:
+Na VPS, em `/opt/maiscont`:
 
 ```bash
-cp .env.example .env
-go mod tidy
-go run ./cmd/server
+docker run --rm -v /opt/maiscont:/src -w /src node:20-alpine sh -c 'find web/frontend/src -name "*.js" -print0 | xargs -0 -n1 node --check'
+docker run --rm -v /opt/maiscont:/src -w /src golang:1.22-bookworm sh -c 'apt-get update >/dev/null && apt-get install -y poppler-utils >/dev/null && go test ./...'
 ```
+
+Resultado:
+
+- JS syntax check: OK.
+- `go test ./...`: OK.
+- `internal/conversion`: OK.
+- `internal/delivery/http`: OK.
+- `internal/service`: OK.
+
+Testes HTTP executados na VPS:
+
+- `GET http://127.0.0.1:8091/health`: OK.
+- `GET http://127.0.0.1:8091/ready`: OK.
+- Rotas `/`, `/pgdas`, `/balancete`, `/plano-contas`, `/layout-contas`, `/exportador`, `/folha`, `/conversoes`: HTTP 200.
+- Planilha -> PDF com `sample-simple.xlsx`: completed, PDF 13 KB, `Content-Type: application/pdf`.
+- PDF -> XLSX com `sample-table.pdf`: completed, preview com 5 linhas e 4 colunas, download XLSX 6.3 KB.
+- PDF -> CSV com `sample-table.pdf`: completed.
+- PDF escaneado com `sample-scanned-warning.pdf`: HTTP 400 com mensagem de OCR/texto nao extraivel.
+- Upload invalido `invalid.txt`: HTTP 400 com erro de formato.
+
+## Deploy
+
+Deploy realizado na VPS:
+
+- Caminho: `/opt/maiscont`.
+- App: `maiscont-app-1`.
+- Banco do MaisCont: `maiscont-postgres-1`.
+- Porta do app: `127.0.0.1:8091 -> 8080/tcp`.
+- Health final: OK.
+- Proxy por Host header `maiscont.zennitex.com.br`: OK localmente no Nginx.
+
+O PostgreSQL do MaisCont nao esta publicado no host; aparece apenas como `5432/tcp` interno no Docker. A porta publica `0.0.0.0:5432` pertence ao container existente `supabase-db` e nao foi alterada.
+
+## Como rodar local
 
 Docker:
 
@@ -203,47 +126,64 @@ cp .env.example .env
 podman compose -f podman-compose.yml up -d --build
 ```
 
-## Deploy
+Go local:
 
-Configure os secrets no GitHub conforme `docs/GITHUB_TO_VPS_DEPLOY.md`. O workflow conecta no VPS e executa `scripts/deploy.sh`.
+```bash
+cp .env.example .env
+go mod tidy
+go run ./cmd/server
+```
 
-O deploy preserva:
+Para Go local, instale PostgreSQL acessivel e `poppler-utils`. Para melhor planilha -> PDF, instale LibreOffice.
 
-- `.env`
-- volume PostgreSQL
-- volume de outputs
-- volume de uploads temporários
+## Como testar conversao
 
-## Firewall
+Planilha -> PDF:
 
-Use `docs/FIREWALL_E_SEGURANCA.md`.
+```bash
+curl -fsS \
+  -F "file=@testdata/conversions/sample-simple.xlsx" \
+  -F "orientation=auto" \
+  -F "fitToWidth=true" \
+  http://127.0.0.1:8088/api/v1/conversions/spreadsheet-to-pdf
+```
 
-Padrão recomendado:
+PDF -> XLSX:
 
-- SSH liberado.
-- 80/443 liberados para proxy/certificados.
-- 5432 bloqueado publicamente.
-- 8080/8088 não expostos publicamente quando houver proxy reverso.
+```bash
+curl -fsS \
+  -F "file=@testdata/conversions/sample-table.pdf" \
+  -F "output=xlsx" \
+  http://127.0.0.1:8088/api/v1/conversions/pdf-to-spreadsheet
+```
 
-## Cloudflare
+PDF escaneado:
 
-Use `docs/CLOUDFLARE.md`. A restrição para IPs Cloudflare é opcional e deve ser aplicada somente após testar DNS, proxy e certificados.
+```bash
+curl -i \
+  -F "file=@testdata/conversions/sample-scanned-warning.pdf" \
+  -F "output=xlsx" \
+  http://127.0.0.1:8088/api/v1/conversions/pdf-to-spreadsheet
+```
 
-## Proxy reverso
+## Como fazer deploy automatico
 
-Use `docs/REVERSE_PROXY.md`. Aponte domínio para `127.0.0.1:8088` no proxy local.
+Fluxo preparado:
 
-## Pontos de atenção
+```txt
+VS Code -> GitLab -> GitHub -> GitHub Actions -> VPS
+```
 
-- PDF agora depende de `pdftotext`/Poppler. A imagem de container já instala `poppler-utils`; execução local direta também precisa desse pacote.
-- Arquivos `.xls` antigos não são suportados diretamente; salve como `.xlsx` ou `.csv`.
-- A lógica de extração foi portada por heurísticas equivalentes, mas deve ser validada com PDFs reais de cada cliente/modelo.
-- O app foi validado na VPS com Docker, health, readiness, Nginx e `go test ./...`.
-- Podman está preparado por arquivo, mas não foi validado na VPS porque Podman não está instalado lá.
+1. Configure mirror GitLab -> GitHub conforme `docs/GITLAB_GITHUB_SYNC.md`.
+2. Configure secrets no GitHub conforme `docs/CONFIGURAR_DEPLOY_GITHUB_VPS.md`.
+3. Faca push na branch `main` ou `master`.
+4. O workflow roda testes, empacota o projeto, envia para a VPS e executa `scripts/deploy.sh`.
+5. O deploy preserva `.env`, banco e volumes.
 
-## Próximos passos recomendados
+## Pendencias reais
 
-- Testar uploads com amostras reais de PGDAS, balancete, plano, folha e exportador.
-- Apontar DNS `maiscont.zennitex.com.br` para `144.91.116.147`.
-- Emitir certificado HTTPS após o DNS resolver.
-- Fazer backup inicial após o primeiro deploy funcional.
+- DNS publico ainda depende do registro A `maiscont.zennitex.com.br -> 144.91.116.147`.
+- HTTPS depende de certificado apos o DNS resolver.
+- Prints automaticos nao foram gerados porque nao ha browser/Playwright instalado no ambiente local; a validacao visual esta documentada em `docs/RELATORIO_VISUAL.md`.
+- OCR para PDF escaneado nao foi implementado; o sistema avisa corretamente que OCR e necessario.
+- Validacao com documentos reais de cada cliente ainda e recomendada para PGDAS, balancete, plano e folha, porque PDFs contabeis variam muito por emissor/layout.

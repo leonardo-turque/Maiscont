@@ -35,6 +35,12 @@ Legenda:
 - [x] Frontend chama endpoints corretos.
 - [x] Não existem chamadas para Supabase no código ativo.
 - [x] Não existe Python no fluxo principal.
+- [x] Visual foi redesenhado em `web/frontend/src`.
+- [x] Frontend antigo em `web/frontend/assets` não é mais usado.
+- [x] Tela `/conversoes` criada.
+- [x] Planilha para PDF possui endpoint, UI, testes e fixtures.
+- [x] PDF para planilha possui endpoint, UI, testes e fixtures.
+- [x] PDFs escaneados retornam aviso/erro útil em vez de planilha inútil.
 
 ## Técnico
 
@@ -48,6 +54,7 @@ Legenda:
 - [x] README completo.
 - [x] Documentação de deploy criada.
 - [x] Workflow único criado.
+- [x] Workflow valida frontend novo em `web/frontend/src`.
 - [x] Scripts de VPS criados.
 - [x] Scripts de portas criados.
 - [x] Scripts/documentação de firewall criados.

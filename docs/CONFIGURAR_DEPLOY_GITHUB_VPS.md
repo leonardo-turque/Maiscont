@@ -35,6 +35,12 @@ COMPOSE_ENGINE=docker
 
 O workflow envia um pacote `.tar.gz` para o VPS via SSH. Por isso ele funciona mesmo se o repositório GitLab/GitHub for privado e o VPS não tiver token para `git pull`.
 
+O `scripts/deploy.sh` nao executa `git pull` por padrao. Para usar pull manual em outro ambiente, rode com:
+
+```bash
+DEPLOY_USE_GIT=1 sh scripts/deploy.sh
+```
+
 ## DNS
 
 Crie no Cloudflare/DNS:

@@ -29,7 +29,13 @@ go test ./...
 Ou via container:
 
 ```bash
-docker run --rm -v "$PWD":/src -w /src golang:1.22-bookworm go test ./...
+docker run --rm -v "$PWD":/src -w /src golang:1.22-bookworm sh -c 'apt-get update && apt-get install -y poppler-utils && go test ./...'
+```
+
+Frontend estatico:
+
+```bash
+find web/frontend/src -name '*.js' -print0 | xargs -0 -n1 node --check
 ```
 
 ## Testes por tela
@@ -85,11 +91,35 @@ docker run --rm -v "$PWD":/src -w /src golang:1.22-bookworm go test ./...
 3. Confirmar `Relatorio_Folha_*.xlsx`.
 4. Conferir rubricas, tipo sugerido, referência e valores.
 
+### Conversões
+
+Planilha para PDF:
+
+1. Abrir `/conversoes`.
+2. Selecionar `testdata/conversions/sample-simple.xlsx`.
+3. Manter orientação automática e ajuste de largura ativo.
+4. Clicar em `Gerar PDF`.
+5. Confirmar mensagem de sucesso, histórico e botão de download.
+
+PDF para planilha:
+
+1. Abrir `/conversoes`.
+2. Selecionar `testdata/conversions/sample-table.pdf`.
+3. Escolher XLSX.
+4. Clicar em `Extrair tabela`.
+5. Confirmar prévia, histórico e download.
+
+PDF escaneado:
+
+1. Enviar `testdata/conversions/sample-scanned-warning.pdf`.
+2. Confirmar erro claro sobre ausência de texto extraível/OCR.
+
 ## Testes de erro
 
 - Enviar formulário sem arquivo.
 - Enviar extensão inválida.
 - Enviar PDF que não possui dados esperados.
+- Enviar PDF escaneado para conversão em planilha.
 - Tentar baixar arquivo inexistente.
 - Desligar temporariamente o banco em ambiente de teste e validar `/ready` como indisponível.
 

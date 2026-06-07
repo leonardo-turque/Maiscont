@@ -18,6 +18,7 @@ type Config struct {
 	FrontendDir        string
 	CORSAllowedOrigins []string
 	MaxUploadBytes     int64
+	ConversionTimeout  time.Duration
 	ShutdownTimeout    time.Duration
 }
 
@@ -38,6 +39,7 @@ func Load() Config {
 		FrontendDir:        env("FRONTEND_DIR", "web/frontend"),
 		CORSAllowedOrigins: splitCSV(env("CORS_ALLOWED_ORIGINS", "*")),
 		MaxUploadBytes:     int64(maxUploadMB) * 1024 * 1024,
+		ConversionTimeout:  time.Duration(envInt("CONVERSION_TIMEOUT_SECONDS", 180)) * time.Second,
 		ShutdownTimeout:    time.Duration(envInt("SHUTDOWN_TIMEOUT_SECONDS", 15)) * time.Second,
 	}
 }

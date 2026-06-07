@@ -25,12 +25,22 @@ jobs:
 
       - name: Test backend
         run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
           go mod tidy
           go test ./...
           go build -trimpath -o /tmp/maiscont ./cmd/server
 
       - name: Validate frontend files
-        run: test -f web/frontend/index.html && test -f web/frontend/assets/app.js && test -f web/frontend/assets/styles.css
+        run: |
+          test -f web/frontend/index.html
+          test -f web/frontend/src/main.js
+          test -f web/frontend/src/components/ui/index.js
+          test -f web/frontend/src/layouts/AppLayout.js
+          test -f web/frontend/src/styles/tokens.css
+          test -f web/frontend/src/styles/components.css
+          test -f web/frontend/src/styles/app.css
+          find web/frontend/src -name '*.js' -print0 | xargs -0 -n1 node --check
 
       - name: Install SSH key
         run: |

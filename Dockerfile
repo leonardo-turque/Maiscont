@@ -9,7 +9,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/maiscon
 FROM debian:bookworm-slim
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates poppler-utils tzdata \
+  && apt-get install -y --no-install-recommends ca-certificates poppler-utils libreoffice-calc fonts-dejavu tzdata \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

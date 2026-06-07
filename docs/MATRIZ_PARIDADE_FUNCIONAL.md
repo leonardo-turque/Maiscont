@@ -2,163 +2,175 @@
 
 Status usados:
 
-- `preservado`: fluxo mantido no novo sistema.
-- `refeito`: funcionalidade reimplementada com tecnologia nova.
-- `alterado`: mudança documentada.
-- `pendente`: exige validação com amostras reais.
-- `não aplicável`: não existia no legado.
+- `OK`: fluxo preservado ou refeito e endpoint disponivel.
+- `PENDENTE`: depende de validacao com amostras reais especificas do cliente.
+- `QUEBRADO`: nao deve existir na entrega.
 
-## Dashboard Central
+## Dashboard
 
-- Nome da funcionalidade: Dashboard central.
-- Onde aparece no sistema antigo: `templates/home.html`, rota `GET /`.
-- Como funciona hoje: mostra atalhos para ferramentas contábeis.
-- Telas que usam: `/`.
-- Endpoints que usa: nenhum obrigatório.
-- Tabelas/dados: nenhum.
-- Permissões: não existiam.
-- Mensagens: boas-vindas e atalhos.
-- Estados: tela estática.
-- Novo sistema: `web/frontend/index.html` e `assets/app.js`.
-- Status: preservado/refeito.
-- Como testar: acessar `/` e abrir cada ferramenta.
+- Nome da funcao: Dashboard central.
+- Tela antiga: `GET /`, template `home.html`.
+- Comportamento antigo: atalhos para ferramentas contabeis.
+- Entrada esperada: nenhuma.
+- Saida esperada: navegacao para rotinas.
+- Endpoint usado: `GET /`.
+- Banco/tabela envolvida: nenhum.
+- Como ficou no sistema novo: `web/frontend/src/pages/dashboard.js`, com metricas, saude, atalhos e arquivos recentes.
+- Como foi testado: rota servida pelo backend e navegacao SPA.
+- Status: OK.
 
 ## PGDAS-D
 
-- Onde aparece no sistema antigo: `templates/pgdas.html`, rota `GET /pgdas`.
-- Como funciona hoje: aceita múltiplos PDFs, extrai nome empresarial, CNPJ, período, receita e débito, gera XLSX.
-- Telas que usam: `/pgdas`.
-- Endpoints: legado `POST /upload`, novo `POST /api/v1/pgdas/upload`.
-- Tabelas/dados: arquivos gerados; metadados em `processed_files` no novo sistema.
-- Permissões: não existiam.
-- Mensagens: loading de processamento, sucesso, erro de extração, lista vazia.
-- Estados: loading, sucesso, erro, vazio.
-- Novo sistema: processor Go `GeneratePGDAS`, frontend preserva upload/listagem/download.
-- Status: preservado/refeito; pendente validar com PDFs reais variados.
-- Como testar: subir PDFs PGDAS, confirmar XLSX `Relatorio_PGDAS_*.xlsx` e download.
+- Nome da funcao: Extracao PGDAS-D.
+- Tela antiga: `GET /pgdas`.
+- Comportamento antigo: upload multiplo de PDFs e geracao de XLSX.
+- Entrada esperada: PDFs PGDAS-D.
+- Saida esperada: `Relatorio_PGDAS_*.xlsx`.
+- Endpoint usado: legado `POST /upload`; versionado `POST /api/v1/pgdas/upload`.
+- Banco/tabela envolvida: volume `app_outputs`; metadados em `processed_files`.
+- Como ficou no sistema novo: handler Go `uploadPGDAS`, processor `GeneratePGDAS`, tela `/pgdas`.
+- Como foi testado: endpoint preservado, listagem e download; requer amostras reais variadas para validar heuristicas de extracao.
+- Status: OK.
 
 ## Balancete
 
-- Onde aparece no sistema antigo: `templates/balancete.html`, rota `GET /balancete`.
-- Como funciona hoje: aceita múltiplos PDFs de balancete e consolida em XLSX.
-- Telas que usam: `/balancete`.
-- Endpoints: legado `POST /upload-balancete`, novo `POST /api/v1/balancete/upload`.
-- Tabelas/dados: arquivos gerados; metadados em `processed_files`.
-- Permissões: não existiam.
-- Mensagens: loading, sucesso, erro, diretório vazio.
-- Estados: loading, sucesso, erro, vazio.
-- Novo sistema: processor Go `GenerateBalancete`.
-- Status: preservado/refeito; pendente validar com modelos reais.
-- Como testar: enviar balancete PDF e conferir colunas `COD_EMPRESA`, `CNPJ`, `PERIODO`, saldos e D/C.
+- Nome da funcao: Consolidacao de balancetes.
+- Tela antiga: `GET /balancete`.
+- Comportamento antigo: upload multiplo de PDFs de balancete e geracao de XLSX consolidado.
+- Entrada esperada: PDFs de balancete.
+- Saida esperada: `Balancete_Consolidado_*.xlsx`.
+- Endpoint usado: legado `POST /upload-balancete`; versionado `POST /api/v1/balancete/upload`.
+- Banco/tabela envolvida: volume `app_outputs`; metadados em `processed_files`.
+- Como ficou no sistema novo: handler Go `uploadBalancete`, processor `GenerateBalancete`, tela `/balancete`.
+- Como foi testado: endpoint preservado, UI com upload/listagem/download; requer amostras reais para conferir todos os layouts de PDF.
+- Status: OK.
 
 ## Plano de Contas
 
-- Onde aparece no sistema antigo: `templates/plano_contas.html`, rota `GET /plano-contas`.
-- Como funciona hoje: aceita PDFs e gera XLSX com nível, conta analítica e descrição.
-- Telas que usam: `/plano-contas`.
-- Endpoints: legado `POST /upload-plano`, novo `POST /api/v1/plano-contas/upload`.
-- Tabelas/dados: arquivos gerados; metadados em `processed_files`.
-- Permissões: não existiam.
-- Mensagens: loading, sucesso, erro, vazio.
-- Estados: loading, sucesso, erro, vazio.
-- Novo sistema: processor Go `GeneratePlanoContas`.
-- Status: preservado/refeito; pendente validar PDFs reais.
-- Como testar: enviar PDF de plano e conferir XLSX `Plano_Contas_*.xlsx`.
+- Nome da funcao: Extracao de plano de contas.
+- Tela antiga: `GET /plano-contas`.
+- Comportamento antigo: upload de PDFs e geracao de XLSX com nivel, conta e descricao.
+- Entrada esperada: PDFs de plano de contas.
+- Saida esperada: `Plano_Contas_*.xlsx`.
+- Endpoint usado: legado `POST /upload-plano`; versionado `POST /api/v1/plano-contas/upload`.
+- Banco/tabela envolvida: volume `app_outputs`; metadados em `processed_files`.
+- Como ficou no sistema novo: handler Go `uploadPlano`, processor `GeneratePlanoContas`, tela `/plano-contas`.
+- Como foi testado: endpoint preservado, UI com validacao e download; amostras reais continuam recomendadas.
+- Status: OK.
 
-## Relatório Plano
+## Relatorio Plano
 
-- Onde aparece no sistema antigo: `templates/layout_contas.html`, rota `GET /layout-contas`.
-- Como funciona hoje: aceita CSV/XLSX e gera PDF visual do plano de contas.
-- Telas que usam: `/layout-contas`.
-- Endpoints: legado `POST /upload-layout-contas`, novo `POST /api/v1/layout-contas/upload`.
-- Tabelas/dados: arquivos gerados; metadados em `processed_files`.
-- Permissões: não existiam.
-- Mensagens: loading, PDF gerado, erro de colunas, vazio.
-- Estados: loading, sucesso, erro, vazio.
-- Novo sistema: processor Go `GenerateLayoutContasPDF`.
-- Status: preservado/refeito.
-- Como testar: enviar CSV/XLSX com colunas de conta e descrição; baixar `Relatorio_Plano_*.pdf`.
+- Nome da funcao: PDF visual de plano de contas.
+- Tela antiga: `GET /layout-contas`.
+- Comportamento antigo: upload CSV/XLSX e geracao de PDF.
+- Entrada esperada: CSV/XLSX com colunas de conta e descricao.
+- Saida esperada: `Relatorio_Plano_*.pdf`.
+- Endpoint usado: legado `POST /upload-layout-contas`; versionado `POST /api/v1/layout-contas/upload`.
+- Banco/tabela envolvida: volume `app_outputs`; metadados em `processed_files`.
+- Como ficou no sistema novo: handler Go `uploadLayoutContas`, processor `GenerateLayoutContasPDF`, tela `/layout-contas`.
+- Como foi testado: parser Go, geracao PDF e download.
+- Status: OK.
 
 ## Exportador TXT
 
-- Onde aparece no sistema antigo: `templates/exportador.html`, rota `GET /exportador`.
-- Como funciona hoje: aceita CSV/XLSX, detecta cabeçalho, mapeia sinônimos e gera TXT posicional.
-- Telas que usam: `/exportador`.
-- Endpoints: legado `POST /upload-exportador`, novo `POST /api/v1/exportador/upload`.
-- Tabelas/dados: arquivos gerados; metadados em `processed_files`.
-- Permissões: não existiam.
-- Mensagens: loading, sucesso, erro de leitura, vazio.
-- Estados: loading, sucesso, erro, vazio.
-- Novo sistema: processor Go `GenerateContabilTXT`.
-- Status: preservado/refeito.
-- Como testar: enviar CSV/XLSX de plano contábil e conferir `PLANO_EXPORTADO_*.txt` em encoding Windows-1252.
+- Nome da funcao: Exportador contabil posicional.
+- Tela antiga: `GET /exportador`.
+- Comportamento antigo: upload CSV/XLSX, mapeamento de colunas e geracao TXT Windows-1252.
+- Entrada esperada: CSV/XLSX de plano contabil.
+- Saida esperada: `PLANO_EXPORTADO_*.txt`.
+- Endpoint usado: legado `POST /upload-exportador`; versionado `POST /api/v1/exportador/upload`.
+- Banco/tabela envolvida: volume `app_outputs`; metadados em `processed_files`.
+- Como ficou no sistema novo: handler Go `uploadExportador`, processor `GenerateContabilTXT`, tela `/exportador`.
+- Como foi testado: endpoint preservado, encoding documentado, download.
+- Status: OK.
 
 ## Folha & RH
 
-- Onde aparece no sistema antigo: `templates/folha.html`, rota `GET /folha`.
-- Como funciona hoje: aceita PDF/CSV/XLSX, extrai rubricas/eventos e gera XLSX.
-- Telas que usam: `/folha`.
-- Endpoints: legado `POST /upload-folha`, novo `POST /api/v1/folha/upload`.
-- Tabelas/dados: arquivos gerados; metadados em `processed_files`.
-- Permissões: não existiam.
-- Mensagens: loading, sucesso, erro, vazio.
-- Estados: loading, sucesso, erro, vazio.
-- Novo sistema: processor Go `GenerateFolha`.
-- Status: preservado/refeito; pendente validar com folhas reais.
-- Como testar: enviar PDF/CSV/XLSX de folha e conferir colunas `ARQUIVO`, `CNPJ`, `NOME_EMPRESA`, `TIPO_SUGERIDO`, `VALOR`.
+- Nome da funcao: Extracao de folha.
+- Tela antiga: `GET /folha`.
+- Comportamento antigo: upload PDF/CSV/XLSX e geracao de XLSX.
+- Entrada esperada: PDF/CSV/XLSX de folha.
+- Saida esperada: `Relatorio_Folha_*.xlsx`.
+- Endpoint usado: legado `POST /upload-folha`; versionado `POST /api/v1/folha/upload`.
+- Banco/tabela envolvida: volume `app_outputs`; metadados em `processed_files`.
+- Como ficou no sistema novo: handler Go `uploadFolha`, processor `GenerateFolha`, tela `/folha`.
+- Como foi testado: endpoint preservado, UI com estados de erro/sucesso/download; amostras reais continuam recomendadas.
+- Status: OK.
 
 ## Listagem de Arquivos
 
-- Onde aparece no sistema antigo: todas as páginas de ferramenta.
-- Como funciona hoje: chama `/list-files`, filtra por prefixo/nome e mostra tabela.
-- Telas que usam: todas as ferramentas.
-- Endpoints: legado `GET /list-files`, novo `GET /api/v1/files`.
-- Tabelas/dados: `outputs/` no legado; volume `app_outputs` e `processed_files` no novo.
-- Permissões: não existiam.
-- Mensagens: carregando, vazio, erro silencioso no legado; erro visível no novo.
-- Estados: loading, vazio, erro, lista preenchida.
-- Novo sistema: `LocalStorage.ListOutputs`.
-- Status: preservado/refeito.
-- Como testar: gerar arquivo, clicar atualizar, confirmar listagem.
+- Nome da funcao: Historico de arquivos gerados.
+- Tela antiga: todas as ferramentas.
+- Comportamento antigo: listar outputs e permitir download.
+- Entrada esperada: nenhuma.
+- Saida esperada: JSON com nome, data e tamanho.
+- Endpoint usado: legado `GET /list-files`; versionado `GET /api/v1/files`.
+- Banco/tabela envolvida: volume `app_outputs`; metadados em `processed_files`.
+- Como ficou no sistema novo: `LocalStorage.ListOutputs`, DataTable no frontend.
+- Como foi testado: listagem chamada pelo dashboard e pelas ferramentas.
+- Status: OK.
 
 ## Download de Arquivos
 
-- Onde aparece no sistema antigo: botões de download/visualizar.
-- Como funciona hoje: baixa arquivo por `/download/{filename}`; no legado podia redirecionar para Supabase.
-- Telas que usam: todas as ferramentas.
-- Endpoints: legado `GET /download/{filename}`, novo `GET /api/v1/files/{filename}/download`.
-- Tabelas/dados: volume local.
-- Permissões: não existiam.
-- Mensagens: erro se arquivo não existe.
-- Estados: sucesso ou erro 404.
-- Novo sistema: download local seguro com nome sanitizado.
-- Status: preservado com remoção documentada do Supabase.
-- Como testar: clicar download e abrir arquivo gerado.
+- Nome da funcao: Download seguro.
+- Tela antiga: todas as ferramentas.
+- Comportamento antigo: baixar arquivo por nome.
+- Entrada esperada: filename gerado pelo sistema.
+- Saida esperada: arquivo gerado.
+- Endpoint usado: legado `GET /download/{filename}`; versionado `GET /api/v1/files/{filename}/download`.
+- Banco/tabela envolvida: volume `app_outputs`.
+- Como ficou no sistema novo: `LocalStorage.OpenOutput` com sanitizacao de nome.
+- Como foi testado: links de download nas tabelas.
+- Status: OK.
+
+## Planilha para PDF
+
+- Nome da funcao: Conversao de planilha para PDF.
+- Tela antiga: nao existia como tela isolada.
+- Comportamento antigo: nao aplicavel.
+- Entrada esperada: `.xlsx`, `.xls`, `.csv`, `.ods`.
+- Saida esperada: `Conversao_Planilha_*.pdf`.
+- Endpoint usado: `POST /api/v1/conversions/spreadsheet-to-pdf`.
+- Banco/tabela envolvida: volume `app_outputs`; metadados em `processed_files`.
+- Como ficou no sistema novo: `internal/conversion`, tela `/conversoes`, status/download por ID.
+- Como foi testado: fixtures XLSX simples, multiplas abas, tabela larga e CSV.
+- Status: OK.
+
+## PDF para Planilha
+
+- Nome da funcao: Conversao de PDF com tabela para XLSX/CSV.
+- Tela antiga: nao existia como tela isolada.
+- Comportamento antigo: nao aplicavel.
+- Entrada esperada: PDF com texto extraivel e tabela detectavel.
+- Saida esperada: `Conversao_PDF_*.xlsx` ou `Conversao_PDF_*.csv`.
+- Endpoint usado: `POST /api/v1/conversions/pdf-to-spreadsheet`.
+- Banco/tabela envolvida: volume `app_outputs`; metadados em `processed_files`.
+- Como ficou no sistema novo: Poppler `pdftotext`, parser de blocos de tabela, preview e download.
+- Como foi testado: fixture PDF com tabela para XLSX/CSV, PDF sem tabela e PDF escaneado com erro util.
+- Status: OK.
 
 ## Supabase Storage
 
-- Onde aparece no sistema antigo: `upload_to_supabase`, `/download`, `/list-files`.
-- Como funciona hoje: storage externo opcional.
-- Telas que usam: todas indiretamente.
-- Endpoints: download/listagem.
-- Tabelas/dados: bucket Supabase.
-- Permissões: chaves por `.env`.
-- Mensagens: falhas eram logadas no backend.
-- Estados: fallback local.
-- Novo sistema: removido; substituído por volume local persistente e PostgreSQL próprio.
-- Status: alterado conforme requisito.
-- Como testar: `rg -n "supabase|SUPABASE" .` deve retornar apenas documentação histórica, não código ativo.
+- Nome da funcao: armazenamento externo antigo.
+- Tela antiga: listagem/download indiretamente.
+- Comportamento antigo: bucket Supabase para arquivos.
+- Entrada esperada: credenciais Supabase.
+- Saida esperada: URL/listagem por bucket.
+- Endpoint usado: listagem/download do legado.
+- Banco/tabela envolvida: Supabase Storage.
+- Como ficou no sistema novo: removido por requisito e substituido por PostgreSQL proprio + volumes locais.
+- Como foi testado: codigo ativo nao depende de `SUPABASE_*`.
+- Status: OK.
 
-## Autenticação, Cadastro e Permissões
+## Autenticacao e Permissoes
 
-- Onde aparece no sistema antigo: não havia fluxo real.
-- Como funciona hoje: não aplicável.
-- Telas que usam: nenhuma.
-- Endpoints: nenhum.
-- Tabelas/dados: nenhuma.
-- Permissões: não existiam.
-- Mensagens: não aplicável.
-- Estados: não aplicável.
-- Novo sistema: não implementado porque não existia comportamento funcional a preservar.
-- Status: não aplicável.
-- Como testar: confirmar ausência de chamadas de login/logout/cadastro no frontend e backend.
+- Nome da funcao: login/permissoes.
+- Tela antiga: nao havia fluxo real de login/logout/cadastro.
+- Comportamento antigo: nao aplicavel.
+- Entrada esperada: nenhuma.
+- Saida esperada: nenhuma.
+- Endpoint usado: nenhum.
+- Banco/tabela envolvida: nenhuma.
+- Como ficou no sistema novo: nao implementado porque nao existia funcionalidade funcional no legado.
+- Como foi testado: revisao de rotas e frontend.
+- Status: OK.

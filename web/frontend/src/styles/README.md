@@ -1,5 +1,7 @@
 # Styles
 
-O design system atual está em `web/frontend/assets/styles.css`, com variáveis CSS, layout responsivo, cards, tabelas, botões, toast, sidebar e topbar.
+Design system em producao:
 
-Esta pasta reserva a organização esperada para uma futura etapa de build sem alterar o fluxo funcional atual.
+- `tokens.css`: cores, tipografia, sombras, raios e espacamento.
+- `components.css`: botoes, campos, cards, tabelas, upload, estados, modal, toast e dropdown.
+- `app.css`: shell, dashboard, paginas de ferramentas, conversoes e responsividade.

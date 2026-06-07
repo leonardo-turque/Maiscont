@@ -13,11 +13,11 @@ sh scripts/check-vps.sh
 sh scripts/check-ports.sh
 
 echo "== Atualizando código =="
-if [ -d .git ]; then
+if [ "${DEPLOY_USE_GIT:-0}" = "1" ] && [ -d .git ]; then
   git fetch --all --prune
   git pull --ff-only
 else
-  echo "Sem .git em $PROJECT_PATH; usando código já enviado pelo workflow/operador."
+  echo "Usando código já enviado pelo workflow/operador. Defina DEPLOY_USE_GIT=1 para usar git pull manual."
 fi
 
 echo "== Subindo serviços sem remover volumes =="

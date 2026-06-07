@@ -1,11 +1,7 @@
 # Layouts
 
-Layout atual:
+Layout em producao:
 
-- Shell principal: `.shell`
-- Sidebar: `.sidebar`
-- Topbar: `.topbar`
-- Conteúdo: `.content`
-- Workspace de ferramenta: `.workspace`
+- `AppLayout.js`: shell principal com sidebar fixa, topbar, status da API, area de conteudo e menu responsivo.
 
-Os layouts de produção estão implementados em `web/frontend/index.html` e `web/frontend/assets/styles.css`.
+As paginas importam esse layout por ES modules, sem Vite/React/Vue.
