@@ -35,7 +35,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-maiscont} -d ${POSTGRES_DB:-maiscont}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-maiscont} -d ${POSTGRES_DB:-maiscont}",
+        ]
       interval: 10s
       timeout: 5s
       retries: 8
